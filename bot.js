@@ -1026,22 +1026,15 @@ function agentSummary(cs, id = cs.agent) {
 
 function modelKeyboard(b, current) {
   if (!b.models.length) return {};
-  // Short ids (Claude: sonnet, opus, ...) fit on one row; provider-qualified
-  // ones (openrouter/google/gemini-3.7-flash) need a row each to stay readable
-  // on a phone. The label drops the provider prefix, the callback keeps the id.
-  const short = (m) => (m.includes('/') ? m.slice(m.indexOf('/') + 1) : m);
-  // ...except when two providers pin the same id (deepseek/deepseek-v4-pro vs
-  // opencode-go/deepseek-v4-pro): then the prefix is the only way to tell the
-  // buttons apart, so keep it on both.
-  const seen = new Set();
-  const dup = new Set();
-  for (const m of b.models) (seen.has(short(m)) ? dup : seen).add(short(m));
-  const label = (m) => (dup.has(short(m)) ? m : short(m));
-  const wide = b.models.some((m) => label(m).length > 12);
+  // Every button carries its full id, provider prefix included: the menu can mix
+  // providers (command-code/... next to deepseek/...), and two buttons reading
+  // "deepseek-v4-pro" is how you tap the wrong one. Short ids (Claude: sonnet,
+  // opus) still fit on one row; a provider-qualified id gets a row of its own.
   const buttons = b.models.map((m) => ({
-    text: (m === current ? '● ' : '') + label(m),
+    text: (m === current ? '● ' : '') + m,
     callback_data: `m:${m}`,
   }));
+  const wide = b.models.some((m) => m.length > 12);
   return kb(wide ? buttons.map((x) => [x]) : [buttons]);
 }
 
@@ -1884,8 +1877,12 @@ async function registerCommands() {
   // showing the old list until that scope itself is written — which is how a
   // freshly added command "works but is not suggested". Write all three.
   const scopes = [null, { type: 'all_private_chats' }, { type: 'all_group_chats' }];
+  // ...and once per chat, because a per-chat scope is the only one a client is
+  // guaranteed to consult: a forum supergroup can keep showing a stale menu
+  // under the broad scopes for as long as it likes.
+  for (const chatId of ALLOWED) scopes.push({ type: 'chat', chat_id: Number(chatId) });
   for (const scope of scopes) {
-    const name = scope ? scope.type : 'default';
+    const name = scope ? (scope.type === 'chat' ? `chat ${scope.chat_id}` : scope.type) : 'default';
     try {
       await tg('setMyCommands', scope ? { commands, scope } : { commands });
       log('info', `Commands registered (${name}): ${commands.length}`);
