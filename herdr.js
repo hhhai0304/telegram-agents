@@ -243,4 +243,13 @@ function kill(child, signal) {
   cli(['pane', 'close', h.paneId], 8000).catch(() => {});
 }
 
-module.exports = { enabled, launch, kill, paneCwd };
+/**
+ * Live runtime state, read-only: agents (with their pane/tab/workspace ids),
+ * and the label lists those ids point into. Used by /panes, which must work
+ * with TGA_HERDR off — it only reads, it never launches anything.
+ */
+async function snapshot() {
+  return (await cliJson(['api', 'snapshot'])).result.snapshot || null;
+}
+
+module.exports = { enabled, launch, kill, paneCwd, snapshot };

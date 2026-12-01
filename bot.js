@@ -32,6 +32,7 @@ const { spawn } = require('child_process');
 const risk = require('./risk.js');
 const backends = require('./backends');
 const herdr = require('./herdr.js');
+const panes = require('./panes.js');
 const { renderMarkdown, chunkHtml } = require('./format.js');
 const makeForum = require('./forum.js');
 const makeMedia = require('./media.js');
@@ -1474,6 +1475,13 @@ async function handleCommand(chatId, text) {
         grants: grantsFor(chatId).size, turns: cs.turns, cost: cs.costUsd.toFixed(3),
         active: running.size, queued: q,
       }));
+      return true;
+    }
+
+    case '/panes': {
+      let snap = null, err = null;
+      try { snap = await herdr.snapshot(); } catch (e) { err = e.message || String(e); }
+      await send(chatId, err ? S.panesUnavailable(err) : panes.render(snap, S));
       return true;
     }
 
