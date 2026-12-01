@@ -1409,9 +1409,17 @@ async function handleCommand(chatId, text) {
         await send(chatId, `🤖 ${b.name} · model: ${as.model || S.agentDefault}`);
         return true;
       }
+      // Which provider the pinned ids live on. The buttons show the short id
+      // (a phone row cannot hold `command-code/deepseek-v4.1-flash`), so the
+      // provider has to be stated once in the text or the menu is unreadable.
+      const providers = [];
+      for (const m of b.models) {
+        const i = m.indexOf('/');
+        if (i > 0) { const p = m.slice(0, i); if (!providers.includes(p)) providers.push(p); }
+      }
       await tg('sendMessage', {
         ...route(chatId),
-        text: S.modelCurrent(as.model || S.agentDefault, b.name) + (b.models.length && !b.modelsOpen ? '' : `\n${S.modelFreeText}`),
+        text: S.modelCurrent(as.model || S.agentDefault, b.name, providers) + (b.models.length && !b.modelsOpen ? '' : `\n${S.modelFreeText}`),
         ...modelKeyboard(b, as.model),
       });
       return true;
@@ -1869,12 +1877,21 @@ async function handleMessage(rawChat, msgs) {
 
 /** Publish the slash-command menu so Telegram's autocomplete matches this bot. */
 async function registerCommands() {
-  try {
-    await tg('setMyCommands', {
-      commands: [...S.menuCommands, ...MONEY_MENU, ...COMMUTE_MENU, ...WAKE_MENU, ...MONITOR_MENU].map(([command, description]) => ({ command, description })),
-    });
-  } catch (e) {
-    log('warn', `setMyCommands failed: ${(e && e.message) || e}`);
+  const commands = [...S.menuCommands, ...MONEY_MENU, ...COMMUTE_MENU, ...WAKE_MENU, ...MONITOR_MENU]
+    .map(([command, description]) => ({ command, description }));
+  // The default scope covers private chats and groups that have no set of their
+  // own, but a client that already cached the menu for a narrower scope keeps
+  // showing the old list until that scope itself is written — which is how a
+  // freshly added command "works but is not suggested". Write all three.
+  const scopes = [null, { type: 'all_private_chats' }, { type: 'all_group_chats' }];
+  for (const scope of scopes) {
+    const name = scope ? scope.type : 'default';
+    try {
+      await tg('setMyCommands', scope ? { commands, scope } : { commands });
+      log('info', `Commands registered (${name}): ${commands.length}`);
+    } catch (e) {
+      log('warn', `setMyCommands (${name}) failed: ${(e && e.message) || e}`);
+    }
   }
 }
 

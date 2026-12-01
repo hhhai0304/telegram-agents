@@ -85,7 +85,8 @@ module.exports = {
   missingDirectory: (p) => `❌ Directory does not exist: ${p}\nUse /cd to change it.`,
 
   // --- settings ------------------------------------------------------------
-  modelCurrent: (m, agent) => `🤖 ${agent} · current model: ${m}`,
+  modelCurrent: (m, agent, providers = []) =>
+    `🤖 ${agent} · current model: ${m}${providers.length ? `\n📦 provider: ${providers.join(', ')}` : ''}`,
   modelFreeText: 'Set one with /model <name> (the exact id the CLI accepts, e.g. provider/model). /model - clears it and lets the CLI pick.',
   effortCurrent: (e) => `🎚 Current effort: ${e}\n(higher = thinks harder, costs more tokens and time)`,
   effortUnsupported: (agent) => `${agent} has no effort setting.`,

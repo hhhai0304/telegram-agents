@@ -76,7 +76,8 @@ module.exports = {
   cdDone: (p) => `📁 ${p}\n(phiên reset vì đổi thư mục — /sessions để xem phiên cũ ở đây)`,
   missingDirectory: (p) => `❌ Thư mục không tồn tại: ${p}\nDùng /cd để đổi.`,
 
-  modelCurrent: (m, agent) => `🤖 ${agent} · model hiện tại: ${m}`,
+  modelCurrent: (m, agent, providers = []) =>
+    `🤖 ${agent} · model hiện tại: ${m}${providers.length ? `\n📦 provider: ${providers.join(', ')}` : ''}`,
   modelFreeText: 'Đặt bằng /model <tên> (đúng id CLI chấp nhận, ví dụ provider/model). /model - để xoá, cho CLI tự chọn.',
   effortUnsupported: (agent) => `${agent} không có tuỳ chọn effort.`,
   effortCurrent: (e) => `🎚 Effort hiện tại: ${e}\n(cao hơn = suy nghĩ kỹ hơn, tốn token và lâu hơn)`,
