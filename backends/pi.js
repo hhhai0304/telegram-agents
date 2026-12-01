@@ -37,25 +37,19 @@ const DATA_DIR = process.env.TGA_PI_DATA_DIR || process.env.PI_CODING_AGENT_DIR 
   path.join(os.homedir(), '.pi', 'agent');
 const SESSIONS_DIR = process.env.PI_CODING_AGENT_SESSION_DIR || path.join(DATA_DIR, 'sessions');
 
-/* /model buttons: a short pin list of the daily drivers, provider-qualified.
- * `command-code` is the provider pi itself defaults to, so its ids are the ones
- * that match `pi --list-models`. opencode-go was dropped from this list when
- * that gateway was turned off; `/model <any id>` still reaches those models if
- * the key comes back.
- * Provider-qualified on purpose: the model id already carries a vendor prefix
- * for some (google/gemini-*, deepseek/deepseek-*), and two providers serving
- * the same model under the same short name is how you pick the wrong one.
+/* /model buttons: the daily drivers, provider-qualified and shown in full.
+ * The provider is part of the id a user has to know — `command-code/...` bills
+ * the CLI plan, `deepseek/...` bills the platform key directly — so the buttons
+ * spell it out instead of trimming it for width. Every id here was smoke-tested
+ * with `pi -p --model <id>`; `/model <any id>` reaches the rest of
+ * `pi --list-models`.
  * The last button, 'adaptive', is the bot's own "no opinion" marker — not a
  * model id; it omits --model so pi uses its settings.json default. */
 const MODELS = [
-  'command-code/deepseek-v4.1-flash',
-  'command-code/deepseek-v4.1-flash-fast',
-  'command-code/deepseek-v4-pro',
-  'command-code/claude-sonnet-5-5',
-  'command-code/claude-opus-5-5',
-  'command-code/gpt-6-luna',
-  'command-code/google/gemini-3.8-flash',
-  'command-code/xai/grok-4.7',
+  'command-code/deepseek/deepseek-v4.1-flash',
+  'command-code/z-ai/glm-5.3-flash',
+  'command-code/Qwen/Qwen4-Max',
+  'deepseek/deepseek-flash',
   'adaptive',
 ];
 

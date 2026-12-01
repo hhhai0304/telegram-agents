@@ -652,10 +652,11 @@ function toolLabel(name, input) {
 }
 
 /** Effective guard for a chat: only Claude Code has a gate; the rest are unleashed. */
-/** Short label for a model id: the provider prefix is noise in a status line
- *  (openrouter/openrouter/auto -> openrouter/auto). */
+/** Label for a model id in a one-line status: the full id, provider included.
+ *  Trimming the prefix saved width but hid which bill a turn lands on, and the
+ *  menu now mixes `command-code/...` with `deepseek/...`. */
 function modelLabel(m) {
-  return m && m.includes('/') ? m.slice(m.indexOf('/') + 1) : (m || '');
+  return m || '';
 }
 
 /** Free or paid? `:free` is the CLIs' own marker; everything else depends on
