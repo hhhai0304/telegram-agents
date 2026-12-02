@@ -174,10 +174,10 @@ module.exports = {
   ackTopicReopened: 'Đã mở lại.',
   ackTopicRestored: 'Đã khôi phục.',
 
-  // /panes — herdr đang chạy gì; chỉ đọc, nên không phụ thuộc TGA_HERDR.
-  panesHeader: (total) => `🖥 herdr · ${total} agent`,
-  panesEmpty: '🖥 herdr: không có agent nào đang chạy.',
-  panesUnavailable: (err) => `❌ Không đọc được herdr${err ? `: ${err}` : ''}`,
+  // /panes — terminal core đang chạy gì; chỉ đọc, nên không phụ thuộc TGA_MIRROR.
+  panesHeader: (total) => `🖥 terminal · ${total} agent`,
+  panesEmpty: '🖥 không có agent nào đang chạy.',
+  panesUnavailable: (err) => `❌ Không đọc được terminal core${err ? `: ${err}` : ''}`,
   panesMore: (hidden) => `… và ${hidden} agent nữa`,
   paneLine: ({ focused, status, agent, workspace, tab }) =>
     `${focused ? '▸' : '•'} ${status} — ${agent} · ${workspace} · ${tab}`,
@@ -214,7 +214,7 @@ module.exports = {
     ['drop', 'Xoá topic này, vẫn giữ phiên'],
     ['rename', 'Đổi tên topic này'],
     ['status', 'Phiên, thư mục, model, effort, chi phí'],
-    ['panes', 'Các agent đang chạy trong herdr'],
+    ['panes', 'Các agent đang chạy trong terminal core'],
     ['pwd', 'Xem thư mục đang làm việc'],
     ['cd', 'Đổi thư mục làm việc'],
     ['approvals', 'Xem & thu hồi quyền "cả phiên"'],
@@ -227,7 +227,7 @@ module.exports = {
     '',
     '🧠 Agent',
     `/agent — chuyển giữa ${agents.join(' / ')}`,
-    '/panes — agent đang chạy trong herdr (mọi workspace)',
+    '/panes — agent đang chạy trong terminal core (mọi máy nó với tới)',
     '',
     '📋 Phiên',
     '/sessions — danh sách phiên gần đây, bấm để resume',

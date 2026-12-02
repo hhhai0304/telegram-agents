@@ -190,10 +190,11 @@ module.exports = {
   ackTopicReopened: 'Reopened.',
   ackTopicRestored: 'Restored.',
 
-  // /panes — what herdr is running; read-only, so it works with TGA_HERDR off.
-  panesHeader: (total) => `🖥 herdr · ${total} agent${total === 1 ? '' : 's'}`,
-  panesEmpty: '🖥 herdr: no agent is running.',
-  panesUnavailable: (err) => `❌ Could not read herdr${err ? `: ${err}` : ''}`,
+  // /panes — what the terminal core is running; read-only, so it works with
+  // TGA_MIRROR off and with either core.
+  panesHeader: (total) => `🖥 terminals · ${total} agent${total === 1 ? '' : 's'}`,
+  panesEmpty: '🖥 no agent is running.',
+  panesUnavailable: (err) => `❌ Could not read the terminal core${err ? `: ${err}` : ''}`,
   panesMore: (hidden) => `… and ${hidden} more`,
   paneLine: ({ focused, status, agent, workspace, tab }) =>
     `${focused ? '▸' : '•'} ${status} — ${agent} · ${workspace} · ${tab}`,
@@ -234,7 +235,7 @@ module.exports = {
     ['drop', 'Delete this topic, keep its session'],
     ['rename', 'Rename this topic'],
     ['status', 'Session, directory, model, effort, cost'],
-    ['panes', 'Agents running in herdr'],
+    ['panes', 'Agents running in the terminal core'],
     ['pwd', 'Show the working directory'],
     ['cd', 'Change the working directory'],
     ['approvals', 'View and revoke session-wide grants'],
@@ -247,7 +248,7 @@ module.exports = {
     '',
     '🧠 Agent',
     `/agent — switch between ${agents.join(' / ')}`,
-    '/panes — what is running in herdr, across every workspace',
+    '/panes — what is running in the terminal core, on every machine it reaches',
     '',
     '📋 Sessions',
     '/sessions — recent sessions, tap one to resume',

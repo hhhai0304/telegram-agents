@@ -31,7 +31,10 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const risk = require('./risk.js');
 const backends = require('./backends');
-const herdr = require('./herdr.js');
+const mirror = require('./mirror.js');
+// Picked once at startup: a mirror switch that changed mid-conversation would
+// move running turns between terminals.
+const MIRROR = mirror.pick();
 const panes = require('./panes.js');
 const { renderMarkdown, chunkHtml } = require('./format.js');
 const makeForum = require('./forum.js');
@@ -640,7 +643,7 @@ function pump() {
  */
 function killTree(child, signal) {
   if (!child) return;
-  if (child._herdr) { herdr.kill(child, signal); return; }
+  if (child.killPane) { child.killPane(signal); return; }
   if (!child.pid) return;
   try { process.kill(-child.pid, signal); return; } catch (_) {}
   try { child.kill(signal); } catch (_) {}
@@ -725,14 +728,14 @@ async function runJob(job) {
   const bin = backends.binFor(b);
   const runEnv = { ...process.env, ...(extraEnv || {}) };
   let child = null;
-  if (herdr.enabled()) {
+  if (MIRROR) {
     try {
-      child = await herdr.launch({
+      child = await MIRROR.launch({
         bin, args, cwd: cs.cwd, env: runEnv, prompt,
         stdinPrompt: b.stdinPrompt, label: `tg:${b.id}:${chatId}`,
       });
     } catch (e) {
-      log('warn', `[${chatId}] herdr unavailable (${e.message}); direct spawn.`);
+      log('warn', `[${chatId}] mirror unavailable (${e.message}); direct spawn.`);
     }
   }
   if (!child) {
@@ -1482,7 +1485,7 @@ async function handleCommand(chatId, text) {
 
     case '/panes': {
       let snap = null, err = null;
-      try { snap = await herdr.snapshot(); } catch (e) { err = e.message || String(e); }
+      try { snap = await mirror.snapshot(); } catch (e) { err = e.message || String(e); }
       await send(chatId, err ? S.panesUnavailable(err) : panes.render(snap, S));
       return true;
     }

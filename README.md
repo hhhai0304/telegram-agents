@@ -114,7 +114,7 @@ moved to 18792 so the two can coexist during the switch if you use different bot
 | `/new` `/clear` | Start a fresh session (for the current agent) |
 | `/resume <id>` | Resume a specific session id |
 | `/status` | Agent, session, directory, model, effort, cost |
-| `/panes` | What every herdr workspace is running right now: agent, status, tab |
+| `/panes` | What the terminal core is running right now: agent, status, workspace, tab |
 | `/model` | Buttons (Claude Code) or `/model <name>` free text; `/model -` lets the CLI pick |
 | `/effort` | low → max (Claude Code) |
 | `/mode` | smart · ask · auto (Claude Code; see below) |
