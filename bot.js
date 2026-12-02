@@ -32,9 +32,6 @@ const { spawn } = require('child_process');
 const risk = require('./risk.js');
 const backends = require('./backends');
 const mirror = require('./mirror.js');
-// Picked once at startup: a mirror switch that changed mid-conversation would
-// move running turns between terminals.
-const MIRROR = mirror.pick();
 const panes = require('./panes.js');
 const { renderMarkdown, chunkHtml } = require('./format.js');
 const makeForum = require('./forum.js');
@@ -78,6 +75,12 @@ loadEnvFile(path.join(HOME, '.config', 'telegram_secrets'));
 
 // ./strings reads TGA_LANG at require time, so it must load after config.env.
 const S = require('./strings');
+
+// After config.env, which is where TGA_MIRROR lives: the service environment does
+// not carry it. Picked once — a switch that changed mid-conversation would move
+// running turns between terminals.
+const MIRROR = mirror.pick();
+const MIRROR_NAME = MIRROR === mirror.hc ? 'hc' : MIRROR === mirror.herdr ? 'herdr' : 'off';
 
 /** Optional: path to a money-lookup checkout enabling /tien and /them. */
 function runMoney(dir, script, args) {
@@ -1912,6 +1915,6 @@ writeClaudeSettings();
 startApprovalServer();
 saveState();
 const inventory = AGENT_IDS.map((id) => `${id}${backends.isInstalled(backends.byId[id]) ? '' : '(missing)'}`).join(', ');
-log('info', `Started. Chats: ${[...ALLOWED].join(', ')} · users: ${ALLOWED_USERS.size ? [...ALLOWED_USERS].join(', ') : 'any in those chats'} · agents: ${inventory} · default: ${DEFAULT_AGENT} · cwd: ${DEFAULT_CWD} · mode: ${DEFAULT_MODE} · guard: ${GUARD_MODE} · stream: ${DEFAULT_STREAM} · lang: ${S.lang}`);
+log('info', `Started. Chats: ${[...ALLOWED].join(', ')} · users: ${ALLOWED_USERS.size ? [...ALLOWED_USERS].join(', ') : 'any in those chats'} · agents: ${inventory} · default: ${DEFAULT_AGENT} · cwd: ${DEFAULT_CWD} · mode: ${DEFAULT_MODE} · guard: ${GUARD_MODE} · stream: ${DEFAULT_STREAM} · mirror: ${MIRROR_NAME} · lang: ${S.lang}`);
 registerCommands();
 poll();
