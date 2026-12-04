@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* Unit tests for choosing the worker terminal's cwd (panerun.js paneCwd).
- * No network, no CLIs needed. Run: node test-herdr-cwd.js */
+ * No network, no CLIs needed. Run: node test-terminal-cwd.js */
 
 const assert = require('assert');
 const fs = require('fs');
@@ -42,7 +42,14 @@ test('a path outside the temp root is not mistaken for one inside it', () => {
   }
 });
 test('a relative cwd resolves before it is judged', () => {
-  assert.strictEqual(paneCwd('.'), fs.realpathSync(process.cwd()));
+  const previous = process.cwd();
+  const durable = dir(home, '.tga-relative-cwd-');
+  try {
+    process.chdir(durable);
+    assert.strictEqual(paneCwd('.'), fs.realpathSync(durable));
+  } finally {
+    process.chdir(previous);
+  }
 });
 test('a missing or empty cwd falls back to home', () => {
   assert.strictEqual(paneCwd(''), home);
