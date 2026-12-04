@@ -36,18 +36,18 @@ function pickWith(env) {
 test('TGA_MIRROR picks the backend by name', () => {
   assert.strictEqual(pickWith({ TGA_MIRROR: 'hc' }).constructor.name.length > 0, true);
   assert.strictEqual(pickWith({ TGA_MIRROR: 'herdr-core' }), pickWith({ TGA_MIRROR: 'hc' }));
-  assert.strictEqual(pickWith({ TGA_MIRROR: 'herdr' }), pickWith({ TGA_MIRROR: 'herdr' }));
-  assert.strictEqual(pickWith({ TGA_MIRROR: 'herdr' }) === pickWith({ TGA_MIRROR: 'hc' }), false);
+  assert.strictEqual(pickWith({ TGA_MIRROR: 'herdr' }), pickWith({ TGA_MIRROR: 'hc' }));
 });
 test('TGA_MIRROR=off is no mirror, whatever the legacy switches say', () => {
   assert.strictEqual(pickWith({ TGA_MIRROR: 'off', TGA_HERDR: '1', TGA_HC: '1' }), null);
   assert.strictEqual(pickWith({ TGA_MIRROR: '0', TGA_HC: '1' }), null);
 });
-test('unset keeps the old switches, herdr first', () => {
+test('legacy configuration still enables mirroring, but only on Core', () => {
   assert.strictEqual(pickWith({}), null);
-  assert.strictEqual(pickWith({ TGA_HERDR: '1' }) === pickWith({ TGA_MIRROR: 'herdr' }), true);
-  assert.strictEqual(pickWith({ TGA_HC: '1' }) === pickWith({ TGA_MIRROR: 'hc' }), true);
-  assert.strictEqual(pickWith({ TGA_HERDR: '1', TGA_HC: '1' }) === pickWith({ TGA_MIRROR: 'herdr' }), true);
+  const core = pickWith({ TGA_MIRROR: 'hc' });
+  assert.strictEqual(pickWith({ TGA_HERDR: '1' }), core);
+  assert.strictEqual(pickWith({ TGA_HC: '1' }), core);
+  assert.strictEqual(pickWith({ TGA_HERDR: '1', TGA_HC: '1' }), core);
 });
 
 test('a terminal name fits what hc accepts', () => {

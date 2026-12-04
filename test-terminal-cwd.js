@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 'use strict';
-/* Unit tests for choosing a herdr pane's own cwd (herdr.js paneCwd).
+/* Unit tests for choosing the worker terminal's cwd (panerun.js paneCwd).
  * No network, no CLIs needed. Run: node test-herdr-cwd.js */
 
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { paneCwd } = require('./herdr.js');
+const { paneCwd } = require('./panerun.js');
 
 let n = 0;
 function test(name, fn) { n++; try { fn(); console.log(`ok ${n} - ${name}`); } catch (e) { console.log(`not ok ${n} - ${name}\n  ${e.message}`); process.exitCode = 1; } }

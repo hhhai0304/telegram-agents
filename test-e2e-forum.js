@@ -158,9 +158,8 @@ function test(name, fn) {
       ...process.env,
       PATH: `${fakebin}:${process.env.PATH}`,
       TG_BOT_TOKEN: 'fake:token',
-      // Never drive the live herdr session: config.env sets TGA_HERDR=1, and a
-      // bridge pane per scripted turn lands in the user's workspace for good.
-      TGA_HERDR: '0',
+      // Do not mirror test turns into the live Core session.
+      TGA_MIRROR: 'off',
       TGA_ALLOWED_CHAT_IDS: CHAT,
       // overridable (to empty) so the refusal assertions can be shown to fail
       TGA_ALLOWED_USER_IDS: process.env.TGA_ALLOWED_USER_IDS !== undefined

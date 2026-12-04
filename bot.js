@@ -80,7 +80,7 @@ const S = require('./strings');
 // not carry it. Picked once — a switch that changed mid-conversation would move
 // running turns between terminals.
 const MIRROR = mirror.pick();
-const MIRROR_NAME = MIRROR === mirror.hc ? 'hc' : MIRROR === mirror.herdr ? 'herdr' : 'off';
+const MIRROR_NAME = MIRROR ? 'hc' : 'off';
 
 /** Optional: path to a money-lookup checkout enabling /tien and /them. */
 function runMoney(dir, script, args) {
