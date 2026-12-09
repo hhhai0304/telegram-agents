@@ -38,17 +38,13 @@ const DATA_DIR = process.env.TGA_PI_DATA_DIR || process.env.PI_CODING_AGENT_DIR 
 const SESSIONS_DIR = process.env.PI_CODING_AGENT_SESSION_DIR || path.join(DATA_DIR, 'sessions');
 
 /* /model buttons: the daily drivers, provider-qualified and shown in full.
- * The provider is part of the id a user has to know — `command-code/...` bills
- * the CLI plan, `deepseek/...` bills the platform key directly — so the buttons
- * spell it out instead of trimming it for width. Every id here was smoke-tested
- * with `pi -p --model <id>`; `/model <any id>` reaches the rest of
- * `pi --list-models`.
+ * The provider is part of the id a user has to know — it names which account a
+ * turn is billed to — so the buttons spell it out instead of trimming it for
+ * width. Every id here was smoke-tested with `pi -p --model <id>`; `/model <any
+ * id>` reaches the rest of `pi --list-models`.
  * The last button, 'adaptive', is the bot's own "no opinion" marker — not a
  * model id; it omits --model so pi uses its settings.json default. */
 const MODELS = [
-  'command-code/deepseek/deepseek-v4.1-flash',
-  'command-code/z-ai/glm-5.3-flash',
-  'command-code/Qwen/Qwen4-Max',
   'deepseek/deepseek-flash',
   'adaptive',
 ];

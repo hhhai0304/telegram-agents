@@ -151,8 +151,10 @@ const api = http.createServer((req, res) => {
   });
   test('every turn opens with the CLI, the model, and whether it bills', () => {
     // `:free` marks itself; anything else bills unless TGA_FREE_MODELS says so.
-    assert.ok(texts.some((t) => /^⏳ .*· OpenCode · glm-5\.2:free · 🆓 free$/m.test(t)), texts.join('\n'));
-    assert.ok(texts.some((t) => /^⏳ .*· Kiro CLI · claude-sonnet-5 · 💰 paid$/m.test(t)), 'kiro header');
+    // The header carries the id the CLI was given, org prefix included, so the
+    // assertions allow an optional `org/` in front of the short name.
+    assert.ok(texts.some((t) => /^⏳ .*· OpenCode · (?:[\w.-]+\/)?glm-5\.2:free · 🆓 free$/m.test(t)), texts.join('\n'));
+    assert.ok(texts.some((t) => /^⏳ .*· Kiro CLI · (?:[\w.-]+\/)?claude-sonnet-5 · 💰 paid$/m.test(t)), 'kiro header');
   });
   test('TGA_FREE_MODELS marks a model free by prefix', () => {
     assert.ok(texts.some((t) => /^⏳ .*· OpenCode · gemini-3\.7-flash · 🆓 free$/m.test(t)), 'prefix-declared free');

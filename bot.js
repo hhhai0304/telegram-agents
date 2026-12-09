@@ -660,7 +660,7 @@ function toolLabel(name, input) {
 /** Effective guard for a chat: only Claude Code has a gate; the rest are unleashed. */
 /** Label for a model id in a one-line status: the full id, provider included.
  *  Trimming the prefix saved width but hid which bill a turn lands on, and the
- *  menu now mixes `command-code/...` with `deepseek/...`. */
+ *  menu mixes `deepseek/...` with `openrouter/...`. */
 function modelLabel(m) {
   return m || '';
 }
@@ -1034,7 +1034,7 @@ function agentSummary(cs, id = cs.agent) {
 function modelKeyboard(b, current) {
   if (!b.models.length) return {};
   // Every button carries its full id, provider prefix included: the menu can mix
-  // providers (command-code/... next to deepseek/...), and two buttons reading
+  // providers (`deepseek/...` next to `openrouter/...`), and two buttons reading
   // "deepseek-v4-pro" is how you tap the wrong one. Short ids (Claude: sonnet,
   // opus) still fit on one row; a provider-qualified id gets a row of its own.
   const buttons = b.models.map((m) => ({
@@ -1410,7 +1410,7 @@ async function handleCommand(chatId, text) {
         return true;
       }
       // Which provider the pinned ids live on. The buttons show the short id
-      // (a phone row cannot hold `command-code/deepseek-v4.1-flash`), so the
+      // (a phone row cannot hold `deepseek/deepseek-v4.1-flash`), so the
       // provider has to be stated once in the text or the menu is unreadable.
       const providers = [];
       for (const m of b.models) {

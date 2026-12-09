@@ -233,14 +233,13 @@ test('pi: stale session detection', () => {
   assert.ok(pi.isSessionGone('Error: session abc not found', 1));
   assert.ok(!pi.isSessionGone('session not found', 0));
 });
-test('pi: /model pins DeepSeek V4.1 Flash under opencode-go only', () => {
+test('pi: /model pins DeepSeek Flash on the platform key', () => {
   const ids = pi.models;
-  assert.ok(ids.includes('opencode-go/deepseek-v4.1-flash'), ids.join(' '));
-  // The DeepSeek platform's alias for the same model is deliberately absent:
-  // one model, one button, and it has to carry the provider prefix.
-  assert.ok(!ids.includes('deepseek/deepseek-flash'), 'the platform alias must not be pinned');
-  assert.deepStrictEqual(ids.filter((m) => /v4\.1|deepseek-flash/.test(m)),
-    ['opencode-go/deepseek-v4.1-flash'], 'only one v4.1 Flash pin');
+  assert.ok(ids.includes('deepseek/deepseek-flash'), ids.join(' '));
+  // One model, one button, and the button carries the provider prefix: which
+  // account a turn bills to is not something a short id can imply.
+  assert.deepStrictEqual(ids.filter((m) => /deepseek/.test(m)),
+    ['deepseek/deepseek-flash'], 'one DeepSeek pin');
   assert.strictEqual(new Set(ids).size, ids.length, 'duplicate pin');
   assert.deepStrictEqual(ids.filter((m) => m !== 'adaptive' && !m.includes('/')), [],
     'every real pin must be provider-qualified');
