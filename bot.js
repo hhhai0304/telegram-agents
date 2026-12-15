@@ -436,6 +436,7 @@ async function sendRich(key, text, { silent = false, notifyOnlyLast = false } = 
 let reqCounter = 0;
 const pendingApprovals = new Map(); // id -> { resolve, chatId, msgId, timer, sig, label }
 const pendingOffpc = new Map();    // chatId -> expiry timestamp (ms)
+const offpcChecks = new Map();     // chatId -> active status-check token
 
 /**
  * Signature used to group "allow for this session" grants.
@@ -963,6 +964,11 @@ const WAKE_MENU = WAKE_DEVICES.length ? [['wake', `Wake máy: ${WAKE_DEVICES.map
 
 // TGA_MONITOR_SSH: ssh host alias of the PC (used by /boot_windows//boot_linux).
 const MONITOR_SSH = env('MONITOR_SSH', '');
+// Ping target used to verify /offpc actually powered the PC off. Reuse the
+// wake device's LAN address (the same host /wake reaches) unless overridden.
+const OFFPC_HOST = env('OFFPC_HOST', '')
+  || ((WAKE_DEVICES.find((d) => d.ip) || {}).ip)
+  || '';
 // The two monitor plugs live in Home Assistant, and the PC's virtual display
 // follows their state there, so the screen commands are HA script calls and not
 // another ssh path: one source of truth for "the desk is remote".
@@ -1236,6 +1242,35 @@ async function screenMode(key, on) {
 }
 
 const OFFPC_CONFIRM_TTL_MS = 60 * 1000;
+const OFFPC_POLL_MS = Math.max(50, Number(env('OFFPC_POLL_MS', '2000')) || 2000);
+const OFFPC_TIMEOUT_MS = Math.max(500, Number(env('OFFPC_TIMEOUT_MS', '180000')) || 180000);
+
+function pingOnce(host) {
+  return new Promise((resolve) => {
+    execFile('ping', ['-c', '1', '-W', '1', host], { timeout: 3000 }, (err) => resolve(!err));
+  });
+}
+
+/** Poll until the PC stops answering ping, then report the real outcome. */
+async function verifyPcOff(key) {
+  if (!OFFPC_HOST) { await send(key, S.offpcUnknown); return; }
+  const token = Symbol();
+  offpcChecks.set(key, token);
+  const started = Date.now();
+  let misses = 0;
+  while (offpcChecks.get(key) === token && Date.now() - started < OFFPC_TIMEOUT_MS) {
+    await sleep(OFFPC_POLL_MS);
+    if (await pingOnce(OFFPC_HOST)) { misses = 0; continue; }
+    if (++misses >= 2) {
+      offpcChecks.delete(key);
+      await send(key, S.offpcOff(Math.max(1, Math.round((Date.now() - started) / 1000))));
+      return;
+    }
+  }
+  if (offpcChecks.get(key) !== token) return;
+  offpcChecks.delete(key);
+  await send(key, S.offpcStillOn(Math.round((Date.now() - started) / 1000)));
+}
 
 /**
  * Force a Windows shutdown over SSH. /f closes apps that would otherwise hold
@@ -1245,7 +1280,9 @@ const OFFPC_CONFIRM_TTL_MS = 60 * 1000;
 async function shutdownPc(key) {
   if (!MONITOR_SSH) { await send(key, S.offpcNone); return; }
   const run = await sshMonitor('C:/Windows/System32/shutdown.exe /s /f /t 5');
-  await send(key, run.ok ? S.offpcDone : S.offpcFailed(run.err || run.out || 'ssh'));
+  if (!run.ok) { await send(key, S.offpcFailed(run.err || run.out || 'ssh')); return; }
+  await send(key, S.offpcDone);
+  verifyPcOff(key).catch((e) => log('warn', `offpc status check failed: ${e.message || e}`));
 }
 
 // One-shot OS switch on the dual-boot PC. Linux runs ~/bin/boot-windows.sh

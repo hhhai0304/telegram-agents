@@ -195,7 +195,10 @@ module.exports = {
   offpcNone: 'Chưa cấu hình SSH (TGA_MONITOR_SSH).',
   offpcConfirm: (host) => `🛑 Tắt PC (${host})? Nhắn "ok" trong 60 giây để xác nhận.`,
   offpcExpired: '⌛ Hết hạn xác nhận — gõ /offpc lại.',
-  offpcDone: '🛑 Đang tắt PC (ép đóng mọi ứng dụng) — khoảng 5 giây.',
+  offpcDone: '🛑 Đang tắt PC (ép đóng mọi ứng dụng) — kiểm tra tới khi tắt hẳn…',
+  offpcOff: (secs) => `✅ PC đã tắt (xác nhận sau ${secs}s).`,
+  offpcStillOn: (secs) => `⚠️ Sau ${secs}s PC vẫn còn ping được — chưa tắt.`,
+  offpcUnknown: '⚠️ Không kiểm tra được trạng thái: chưa cấu hình địa chỉ ping của PC.',
   offpcFailed: (err) => `❌ Tắt PC thất bại: ${err}`,
 
   // Screen mode (/screen_on, /screen_off) — HA scripts, plug + VDD state

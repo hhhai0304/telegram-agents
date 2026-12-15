@@ -216,7 +216,10 @@ module.exports = {
   offpcNone: 'SSH host is not configured (TGA_MONITOR_SSH).',
   offpcConfirm: (host) => `🛑 Shut down ${host}? Reply "ok" within 60s to confirm.`,
   offpcExpired: '⌛ Confirmation expired — run /offpc again.',
-  offpcDone: '🛑 Shutting down the PC (apps force-closed) — about 5s.',
+  offpcDone: '🛑 Shutting down the PC (apps force-closed) — checking until it is really off…',
+  offpcOff: (secs) => `✅ PC is off (confirmed after ${secs}s).`,
+  offpcStillOn: (secs) => `⚠️ PC is still answering ping after ${secs}s — it did not shut down.`,
+  offpcUnknown: '⚠️ Could not verify the shutdown: no PC ping address configured.',
   offpcFailed: (err) => `❌ Shutdown failed: ${err}`,
 
   // Screen mode (/screen_on, /screen_off) — HA scripts, plug + VDD state

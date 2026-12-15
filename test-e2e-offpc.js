@@ -47,6 +47,10 @@ function steps() {
       when: () => anyText(/Shutting down|Đang tắt|PC will shut|PC sẽ tắt|shutdown/i),
       updates: () => [msg('ok')],
     },
+    {
+      when: () => anyText(/PC is off|PC đã tắt|Đã tắt PC/i),
+      updates: () => [],
+    },
   ];
 }
 
@@ -83,11 +87,18 @@ const api = http.createServer((req, res) => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tga-offpc-'));
   const fakebin = fs.mkdtempSync(path.join(os.tmpdir(), 'tga-offpc-bin-'));
   const logPath = path.join(dataDir, 'ssh.log');
+  const pingLogPath = path.join(dataDir, 'ping.log');
   const fakeSsh = path.join(fakebin, 'ssh');
   fs.writeFileSync(fakeSsh, '#!/usr/bin/env node\n' +
     "const fs=require('fs');\n" +
     "fs.appendFileSync(process.env.FAKE_SSH_LOG, JSON.stringify(process.argv.slice(2))+'\\n');\n");
   fs.chmodSync(fakeSsh, 0o755);
+  const fakePing = path.join(fakebin, 'ping');
+  fs.writeFileSync(fakePing, '#!/usr/bin/env node\n' +
+    "const fs=require('fs');\n" +
+    "fs.appendFileSync(process.env.FAKE_PING_LOG, JSON.stringify(process.argv.slice(2))+'\\n');\n" +
+    'process.exit(Number(process.env.FAKE_PING_EXIT || 1));\n');
+  fs.chmodSync(fakePing, 0o755);
 
   const bot = spawn(process.execPath, [path.join(__dirname, 'bot.js')], {
     env: {
@@ -105,8 +116,12 @@ const api = http.createServer((req, res) => {
       TGA_AGENTS: 'pi', TGA_AGENT: 'pi',
       TGA_PI_BIN: '/nonexistent/pi',
       TGA_MONITOR_SSH: 'pc',
-      TGA_WAKE_DEVICES: '',
+      TGA_WAKE_DEVICES: 'Hai Desktop=AA:BB:CC:DD:EE:FF@192.168.50.100',
+      TGA_OFFPC_POLL_MS: '50',
+      TGA_OFFPC_TIMEOUT_MS: '2000',
       FAKE_SSH_LOG: logPath,
+      FAKE_PING_LOG: pingLogPath,
+      FAKE_PING_EXIT: '1',
       CLAUDE_TG_ALLOWED_CHAT_IDS: '', CLAUDE_TG_GUARD_MODE: '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -115,7 +130,7 @@ const api = http.createServer((req, res) => {
   bot.stdout.on('data', (d) => { botLog += d; });
   bot.stderr.on('data', (d) => { botLog += d; });
 
-  const bail = setTimeout(() => { done(); }, 15000);
+  const bail = setTimeout(() => { done(); }, 8000);
   await finished;
   clearTimeout(bail);
   bot.kill('SIGTERM');
@@ -124,6 +139,8 @@ const api = http.createServer((req, res) => {
 
   sshLog = fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8').trim() : '';
   const calls = sshLog ? sshLog.split('\n').map((l) => JSON.parse(l)) : [];
+  const pingLog = fs.existsSync(pingLogPath) ? fs.readFileSync(pingLogPath, 'utf8').trim() : '';
+  const pings = pingLog ? pingLog.split('\n').map((l) => JSON.parse(l)) : [];
 
   let n = 0;
   const test = (name, fn) => {
@@ -146,6 +163,11 @@ const api = http.createServer((req, res) => {
   });
   test('a second "ok" does not shut down again', () => {
     assert.strictEqual(calls.length, 1, `duplicate shutdown: ${sshLog}`);
+  });
+  test('after the shutdown it polls the PC and reports that it is off', () => {
+    assert.ok(pings.length >= 2, `expected >= 2 pings, got ${pings.length}`);
+    assert.ok(pings[0].includes('192.168.50.100'), `pinged wrong host: ${pings[0]}`);
+    assert.ok(anyText(/PC is off|PC đã tắt|Đã tắt PC/i), sent.map((m) => m.text).join('\n'));
   });
 
   console.log(`1..${n}`);
