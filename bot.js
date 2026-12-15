@@ -435,6 +435,7 @@ async function sendRich(key, text, { silent = false, notifyOnlyLast = false } = 
 
 let reqCounter = 0;
 const pendingApprovals = new Map(); // id -> { resolve, chatId, msgId, timer, sig, label }
+const pendingOffpc = new Map();    // chatId -> expiry timestamp (ms)
 
 /**
  * Signature used to group "allow for this session" grants.
@@ -975,6 +976,7 @@ const MONITOR_MENU = [
     ['screen_off', 'Tắt 2 màn hình + bật màn hình ảo'],
   ] : []),
   ...(MONITOR_SSH ? [
+    ['offpc', 'Tắt PC: /offpc rồi nhắn "ok"'],
     ['boot_windows', 'Reboot PC một lần vào Windows'],
     ['boot_linux', 'Reboot PC một lần vào Linux'],
   ] : []),
@@ -1007,6 +1009,7 @@ const HELP = S.help(GUARD_MODE === 'none', AGENT_IDS.map((id) => backends.byId[i
       '/screen_on — bật lại 2 màn hình, tắt màn hình ảo',
     ] : []),
     ...(MONITOR_SSH ? [
+      '/offpc — tắt PC (hỏi xác nhận, nhắn "ok" mới tắt)',
       '/boot_windows — reboot PC một lần vào Windows',
       '/boot_linux — reboot PC một lần vào Linux',
     ] : []),
@@ -1230,6 +1233,19 @@ async function screenMode(key, on) {
     haState('switch.man_hinh_phu'),
   ]);
   await send(key, S.screenDone(on, main, side));
+}
+
+const OFFPC_CONFIRM_TTL_MS = 60 * 1000;
+
+/**
+ * Force a Windows shutdown over SSH. /f closes apps that would otherwise hold
+ * up shutdown ("this app is preventing shutdown"); /t 5 lets the SSH command
+ * return cleanly while leaving little time for anything to abort it.
+ */
+async function shutdownPc(key) {
+  if (!MONITOR_SSH) { await send(key, S.offpcNone); return; }
+  const run = await sshMonitor('C:/Windows/System32/shutdown.exe /s /f /t 5');
+  await send(key, run.ok ? S.offpcDone : S.offpcFailed(run.err || run.out || 'ssh'));
 }
 
 // One-shot OS switch on the dual-boot PC. Linux runs ~/bin/boot-windows.sh
@@ -1532,6 +1548,13 @@ async function handleCommand(chatId, text) {
     case '/screen-on': case '/screen_on':
     case '/screen-off': case '/screen_off': {
       await screenMode(chatId, cmd.endsWith('on'));
+      return true;
+    }
+
+    case '/offpc': {
+      if (!MONITOR_SSH) { await send(chatId, S.offpcNone); return true; }
+      pendingOffpc.set(chatId, Date.now() + OFFPC_CONFIRM_TTL_MS);
+      await send(chatId, S.offpcConfirm(MONITOR_SSH));
       return true;
     }
 
@@ -1839,6 +1862,15 @@ async function handleMessage(rawChat, msgs) {
   const said = msgs.map((m) => (m.text || m.caption || '').trim()).filter(Boolean).join('\n').trim();
 
   if (said.startsWith('/') && await handleCommand(chatId, said)) return;
+
+  // /offpc only executes after the owner answers "ok" inside the TTL.
+  if (said.toLowerCase() === 'ok' && pendingOffpc.has(chatId)) {
+    const expiresAt = pendingOffpc.get(chatId);
+    pendingOffpc.delete(chatId);
+    if (Date.now() > expiresAt) { await send(chatId, S.offpcExpired); return; }
+    await shutdownPc(chatId);
+    return;
+  }
 
   // Fetch every attachment before running anything: a half-downloaded
   // album would send the agent looking at files that are not there yet.

@@ -191,6 +191,13 @@ module.exports = {
   wakeSent: (name, mac) => `Đã gửi magic packet tới ${name} (${mac}). Chờ ~30s máy mới lên được.`,
   wakeFailed: (name, err) => `Wake ${name} thất bại: ${err}`,
 
+  // /offpc — forced Windows shutdown over SSH, confirmed with "ok"
+  offpcNone: 'Chưa cấu hình SSH (TGA_MONITOR_SSH).',
+  offpcConfirm: (host) => `🛑 Tắt PC (${host})? Nhắn "ok" trong 60 giây để xác nhận.`,
+  offpcExpired: '⌛ Hết hạn xác nhận — gõ /offpc lại.',
+  offpcDone: '🛑 Đang tắt PC (ép đóng mọi ứng dụng) — khoảng 5 giây.',
+  offpcFailed: (err) => `❌ Tắt PC thất bại: ${err}`,
+
   // Screen mode (/screen_on, /screen_off) — HA scripts, plug + VDD state
   screenNone: 'Chưa cấu hình Home Assistant (TGA_HA_URL / TGA_HA_TOKEN).',
   screenFailed: (err) => `Lệnh màn hình thất bại: ${err}`,

@@ -212,6 +212,13 @@ module.exports = {
   wakeSent: (name, mac) => `Magic packet sent to ${name} (${mac}). Give it ~30s to boot.`,
   wakeFailed: (name, err) => `Waking ${name} failed: ${err}`,
 
+  // /offpc — forced Windows shutdown over SSH, confirmed with "ok"
+  offpcNone: 'SSH host is not configured (TGA_MONITOR_SSH).',
+  offpcConfirm: (host) => `🛑 Shut down ${host}? Reply "ok" within 60s to confirm.`,
+  offpcExpired: '⌛ Confirmation expired — run /offpc again.',
+  offpcDone: '🛑 Shutting down the PC (apps force-closed) — about 5s.',
+  offpcFailed: (err) => `❌ Shutdown failed: ${err}`,
+
   // Screen mode (/screen_on, /screen_off) — HA scripts, plug + VDD state
   screenNone: 'Home Assistant is not configured (TGA_HA_URL / TGA_HA_TOKEN).',
   screenFailed: (err) => `Screen command failed: ${err}`,
